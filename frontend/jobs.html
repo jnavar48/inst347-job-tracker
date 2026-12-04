@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Job Tracker | Jobs</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Header -->
+    <header class="app-header">
+        <div class="header-container">
+
+            <a href="index.html" class="app-name">Job Tracker</a>
+
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="jobs.html" class="active">Jobs</a>
+                <a href="board.html">Board</a>
+                <a href="upload.html">Upload</a>
+            </nav>
+
+            <div class="user-info">
+                <span class="user-avatar">J</span>
+                <span class="user-name">Jeffrey Navarro</span>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-container">
+
+        <section class="jobs-intro">
+            <h1>Find Your Next Opportunity</h1>
+            <p>
+                Browse job opportunities and find the right
+                position for your next career move.
+            </p>
+        </section>
+
+        <!-- Search and Filters -->
+        <section class="job-search">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search job title or company..."
+            >
+
+            <select id="locationFilter">
+                <option value="">All Locations</option>
+                <option value="Remote">Remote</option>
+                <option value="New York">New York</option>
+                <option value="Washington">Washington, DC</option>
+            </select>
+
+            <select id="typeFilter">
+                <option value="">All Job Types</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Internship">Internship</option>
+            </select>
+
+        </section>
+
+        <!-- Job Listings -->
+        <section class="jobs-section">
+
+            <div class="jobs-heading">
+                <h2>Available Jobs</h2>
+                <span id="jobCount">4 jobs found</span>
+            </div>
+
+            <div class="jobs-list" id="jobsList">
+
+                <!-- Job 1 -->
+                <article class="job-card"
+                    data-title="Software Engineer"
+                    data-company="Microsoft"
+                    data-location="Remote"
+                    data-type="Full-time">
+
+                    <div class="job-card-top">
+                        <div>
+                            <h3>Software Engineer</h3>
+                            <p class="company-name">Microsoft</p>
+                        </div>
+                        <span class="job-type">Full-time</span>
+                    </div>
+
+                    <div class="job-details">
+                        <span>📍 Remote</span>
+                        <span>💰 $85,000 - $120,000</span>
+                    </div>
+
+                    <p class="job-description">
+                        Help develop and maintain software
+                        applications while collaborating with
+                        a team of engineers.
+                    </p>
+
+                    <a href="#" class="job-button">View Job</a>
+                </article>
+
+                <!-- Job 2 -->
+                <article class="job-card"
+                    data-title="Data Analyst"
+                    data-company="Google"
+                    data-location="New York"
+                    data-type="Full-time">
+
+                    <div class="job-card-top">
+                        <div>
+                            <h3>Data Analyst</h3>
+                            <p class="company-name">Google</p>
+                        </div>
+                        <span class="job-type">Full-time</span>
+                    </div>
+
+                    <div class="job-details">
+                        <span>📍 New York</span>
+                        <span>💰 $75,000 - $105,000</span>
+                    </div>
+
+                    <p class="job-description">
+                        Analyze business data, identify trends,
+                        and help teams make informed decisions.
+                    </p>
+
+                    <a href="#" class="job-button">View Job</a>
+                </article>
+
+                <!-- Job 3 -->
+                <article class="job-card"
+                    data-title="Marketing Intern"
+                    data-company="Amazon"
+                    data-location="Washington"
+                    data-type="Internship">
+
+                    <div class="job-card-top">
+                        <div>
+                            <h3>Marketing Intern</h3>
+                            <p class="company-name">Amazon</p>
+                        </div>
+                        <span class="job-type">Internship</span>
+                    </div>
+
+                    <div class="job-details">
+                        <span>📍 Washington, DC</span>
+                        <span>💰 $25 - $30 / hour</span>
+                    </div>
+
+                    <p class="job-description">
+                        Support marketing campaigns, research
+                        customer trends, and assist with
+                        promotional projects.
+                    </p>
+
+                    <a href="#" class="job-button">View Job</a>
+                </article>
+
+                <!-- Job 4 -->
+                <article class="job-card"
+                    data-title="Web Developer"
+                    data-company="Adobe"
+                    data-location="Remote"
+                    data-type="Part-time">
+
+                    <div class="job-card-top">
+                        <div>
+                            <h3>Web Developer</h3>
+                            <p class="company-name">Adobe</p>
+                        </div>
+                        <span class="job-type">Part-time</span>
+                    </div>
+
+                    <div class="job-details">
+                        <span>📍 Remote</span>
+                        <span>💰 $35 - $45 / hour</span>
+                    </div>
+
+                    <p class="job-description">
+                        Build and improve web applications
+                        using modern frontend technologies.
+                    </p>
+
+                    <a href="#" class="job-button">View Job</a>
+                </article>
+
+            </div>
+
+            <p id="noResults" hidden>
+                No jobs match your search. Try changing your filters.
+            </p>
+
+        </section>
+            <!-- Search Bar -->
+        <section class="job-search">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by job title or company..."
+                aria-label="Search jobs"
+            >
+
+        </section>
+
+            <!-- Job Listings -->
+        <section class="jobs-section">
+
+            <div class="jobs-heading">
+                <h2>Available Jobs</h2>
+                <span id="jobCount">4 jobs found</span>
+            </div>
+
+            <div class="jobs-list" id="jobsList">
+
+                <!-- Your job cards go here -->
+
+            </div>
+
+            <p id="noResults" hidden>
+                No jobs match your search.
+            </p>
+
+        </section>
+        
+    </main>
+
+    <!-- Search and Filtering -->
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const jobs = document.querySelectorAll(".job-card");
+
+        function filterJobs() {
+            const search = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            jobs.forEach(job => {
+                const title = job.dataset.title.toLowerCase();
+                const company = job.dataset.company.toLowerCase();
+
+                const matches =
+                    title.includes(search) ||
+                    company.includes(search);
+
+                job.hidden = !matches;
+
+                if (matches) visibleCount++;
+            });
+
+            document.getElementById("jobCount").textContent =
+                `${visibleCount} jobs found`;
+
+            document.getElementById("noResults").hidden =
+                visibleCount !== 0;
+        }
+
+        searchInput.addEventListener("input", filterJobs);
+    </script>
+
+</body>
+</html>

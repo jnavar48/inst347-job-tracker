@@ -1,11 +1,12 @@
 const { app } = require("@azure/functions");
 const crypto = require("crypto");
+const { BlobServiceClient } = require("@azure/storage-blob");
 const { getPostingsContainer } = require("../db");
 
 // Only sources approved in docs/source-review.md
 const SOURCES = [
-  { type: "lever", company: "leverdemo" },        // Lever's own demo board, good for a first test
-  { type: "greenhouse", company: "vaulttec" },    // Greenhouse's doc example; swap for a real company if this errors
+  { type: "lever", company: "leverdemo" },
+  { type: "greenhouse", company: "vaulttec" },
 ];
 
 async function fetchGreenhouse(company) {
@@ -15,15 +16,18 @@ async function fetchGreenhouse(company) {
   );
   if (!res.ok) throw new Error(`Greenhouse ${company}: ${res.status}`);
   const data = await res.json();
-  return data.jobs.map((j) => ({
-    title: j.title,
-    company,
-    location: j.location?.name || "",
-    sourceUrl: j.absolute_url,
-    description: j.content || "",
-    postedAt: j.updated_at || null,
-    source: "greenhouse",
-  }));
+  return {
+    raw: data,
+    jobs: data.jobs.map((j) => ({
+      title: j.title,
+      company,
+      location: j.location?.name || "",
+      sourceUrl: j.absolute_url,
+      description: j.content || "",
+      postedAt: j.updated_at || null,
+      source: "greenhouse",
+    })),
+  };
 }
 
 async function fetchLever(company) {
@@ -32,15 +36,18 @@ async function fetchLever(company) {
   });
   if (!res.ok) throw new Error(`Lever ${company}: ${res.status}`);
   const data = await res.json();
-  return data.map((j) => ({
-    title: j.text,
-    company,
-    location: j.categories?.location || "",
-    sourceUrl: j.hostedUrl,
-    description: j.descriptionPlain || "",
-    postedAt: j.createdAt ? new Date(j.createdAt).toISOString() : null,
-    source: "lever",
-  }));
+  return {
+    raw: data,
+    jobs: data.map((j) => ({
+      title: j.text,
+      company,
+      location: j.categories?.location || "",
+      sourceUrl: j.hostedUrl,
+      description: j.descriptionPlain || "",
+      postedAt: j.createdAt ? new Date(j.createdAt).toISOString() : null,
+      source: "lever",
+    })),
+  };
 }
 
 // Same job -> same hash -> only saved once
@@ -52,20 +59,35 @@ function dedupeHash(p) {
     .digest("hex");
 }
 
+// Saves the untouched feed response as a backup file in Blob Storage
+async function saveRaw(source, company, rawData) {
+  const service = BlobServiceClient.fromConnectionString(process.env.AzureWebJobsStorage);
+  const container = service.getContainerClient("raw-postings");
+  await container.createIfNotExists();
+  const name = `${source}/${company}/${new Date().toISOString()}.json`;
+  const body = JSON.stringify(rawData);
+  await container.getBlockBlobClient(name).upload(body, Buffer.byteLength(body), {
+    blobHTTPHeaders: { blobContentType: "application/json" },
+  });
+  return name;
+}
+
 async function crawlAll(context) {
   const container = await getPostingsContainer();
   let added = 0, duplicates = 0, errors = 0;
 
   for (const src of SOURCES) {
     try {
-      const jobs = src.type === "greenhouse"
+      const { raw, jobs } = src.type === "greenhouse"
         ? await fetchGreenhouse(src.company)
         : await fetchLever(src.company);
+
+      const rawBlob = await saveRaw(src.type, src.company, raw);
 
       for (const job of jobs) {
         const id = dedupeHash(job);
         try {
-          await container.items.create({ id, ...job, crawledAt: new Date().toISOString() });
+          await container.items.create({ id, ...job, rawBlob, crawledAt: new Date().toISOString() });
           added++;
         } catch (e) {
           if (e.code === 409) duplicates++;

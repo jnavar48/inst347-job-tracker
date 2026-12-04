@@ -1,7 +1,14 @@
+// ============================================================
+// api.js - shared helper every page uses to talk to our backend
+//   getUser()      -> who is signed in ({ userId, name })
+//   api(path, ...) -> calls the Function App, adds the x-user-id header
+//   showUserName() -> puts the user's name in <span id="user-name">
+// ============================================================
+
 let apiBase = null;
 let cachedUser = null;
 
-// Asks our Web App where the Function App lives (the API_BASE setting).
+// Asks our Web App where the Function App lives (the API_BASE app setting).
 async function getApiBase() {
   if (apiBase) return apiBase;
   const config = await (await fetch("/config")).json();
@@ -18,15 +25,22 @@ export async function getUser() {
   try {
     const data = await (await fetch("/.auth/me")).json();
     const me = data[0];
-    cachedUser = { userId: me.user_id, name: me.user_id };
+
+    // user_id is GitHub's numeric ID (stable, good for the database).
+    // The readable username is in the claims list.
+    const claim = (type) => (me.user_claims || []).find((c) => c.typ === type)?.val;
+    const name = claim("urn:github:login") || claim("name") || me.user_id;
+
+    cachedUser = { userId: me.user_id, name: name };
   } catch {
     cachedUser = { userId: "local-test-user", name: "Local tester" };
   }
   return cachedUser;
 }
 
-// Calls our backend. Example: api("/applications")
-// or api("/applications/5", { method: "PATCH", body: JSON.stringify({ status: "Applied" }) })
+// Calls our backend. Examples:
+//   api("/applications")
+//   api("/applications/5", { method: "PATCH", body: JSON.stringify({ status: "Applied" }) })
 export async function api(path, options = {}) {
   const base = await getApiBase();
   const user = await getUser();

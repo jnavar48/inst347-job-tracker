@@ -1,1 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Board - Job Tracker</title>
+  <link rel="stylesheet" href="board.css">
+</head>
+<body>
+  <header>
+    <strong>Job Tracker</strong>
+    <nav>
+      <a href="/jobs.html">Jobs</a>
+      <a href="/board.html">Board</a>
+      <a href="/upload.html">Upload</a>
+    </nav>
+    <span id="user-name"></span>
+    <a href="/.auth/logout">Log out</a>
+  </header>
 
+  <main class="board">
+    <section class="column" data-status="Saved"><h2>Saved</h2><div class="cards"></div></section>
+    <section class="column" data-status="Applied"><h2>Applied</h2><div class="cards"></div></section>
+    <section class="column" data-status="Interviewing"><h2>Interviewing</h2><div class="cards"></div></section>
+    <section class="column" data-status="Offer"><h2>Offer</h2><div class="cards"></div></section>
+    <section class="column" data-status="Rejected"><h2>Rejected</h2><div class="cards"></div></section>
+  </main>
+
+  <script type="module" src="board.js"></script>
+</body>
+</html>

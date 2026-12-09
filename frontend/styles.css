@@ -396,4 +396,217 @@ body {
         gap: 8px;
     }
 
+    /* =================================
+   UPLOAD PAGE
+================================= */
+
+.upload-container {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 24px;
+}
+
+/* Upload page heading */
+
+.upload-header {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    margin-bottom: 28px;
+    border: 1px solid #e5e1ec;
+}
+
+.upload-header h1 {
+    font-size: 30px;
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #1e1b2e;
+}
+
+.upload-header p {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* File upload area */
+
+.upload-box {
+    background: #ffffff;
+    border: 2px dashed #c9bfdc;
+    border-radius: 14px;
+    padding: 50px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.upload-box:hover,
+.upload-box.dragover {
+    border-color: #6644a8;
+    background: #f5f1fb;
+}
+
+.upload-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+}
+
+.upload-box h3 {
+    color: #6644a8;
+    font-size: 20px;
+    margin: 0 0 10px;
+}
+
+.upload-box p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Selected file information */
+
+.file-info {
+    background: #ffffff;
+    border: 1px solid #e5e1ec;
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin-top: 16px;
+    color: #1e1b2e;
+    font-size: 14px;
+}
+
+.remove-file {
+    color: #6644a8;
+    font-size: 18px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Upload button */
+
+.upload-button {
+    width: 100%;
+    background: #6644a8;
+    color: #ffffff;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.upload-button:hover {
+    background: #52358c;
+}
+
+.upload-button:disabled {
+    background: #aaa0bb;
+    cursor: not-allowed;
+}
+
+/* Upload status messages */
+
+.status-message {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.status-message.success {
+    display: block;
+    background: #e8f5ec;
+    color: #26713c;
+    border: 1px solid #c8e6d0;
+}
+
+.status-message.error {
+    display: block;
+    background: #fceaea;
+    color: #a12626;
+    border: 1px solid #f2cccc;
+}
+
+.status-message.loading {
+    display: block;
+    background: #eee8f8;
+    color: #6644a8;
+    border: 1px solid #ded3ef;
+}
+
+/* Extracted skills */
+
+.skills-section {
+    background: #ffffff;
+    border: 1px solid #e5e1ec;
+    border-radius: 14px;
+    padding: 26px;
+    margin-top: 30px;
+}
+
+.skills-section h2 {
+    color: #6644a8;
+    font-size: 22px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.skills-section p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* Individual skill tags */
+
+.skill-tag {
+    background: #eee8f8;
+    color: #6644a8;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Upload page mobile styles */
+
+@media (max-width: 650px) {
+
+    .upload-container {
+        margin: 25px auto;
+        padding: 0 16px;
+    }
+
+    .upload-header {
+        padding: 24px;
+    }
+
+    .upload-header h1 {
+        font-size: 24px;
+    }
+
+    .upload-box {
+        padding: 35px 15px;
+    }
+
+    .skills-section {
+        padding: 20px;
+    }
+
+}
 }

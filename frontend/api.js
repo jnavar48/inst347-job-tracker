@@ -62,6 +62,16 @@ export async function api(path, options = {}) {
 // Puts the signed-in user's name in any element with id="user-name".
 export async function showUserName() {
   const user = await getUser();
-  const el = document.getElementById("user-name");
-  if (el) el.textContent = user.name;
+
+  // Display the username
+  const nameEl = document.getElementById("user-name");
+  if (nameEl) {
+    nameEl.textContent = user.name;
+  }
+
+  // Display the first letter of the username in the avatar
+  const avatarEl = document.querySelector(".user-avatar");
+  if (avatarEl) {
+    avatarEl.textContent = user.name.trim().charAt(0).toUpperCase() || "?";
+  }
 }

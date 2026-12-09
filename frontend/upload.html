@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Resume | Job Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .upload-container {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 30px;
+    }
+
+    .upload-header {
+      margin-bottom: 30px;
+    }
+
+    .upload-header h1 {
+      margin-bottom: 10px;
+    }
+
+    .upload-box {
+      border: 2px dashed #999;
+      border-radius: 12px;
+      padding: 55px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(128,128,128,0.04);
+    }
+
+    .upload-box:hover,
+    .upload-box.dragover {
+      border-color: #4b83d1;
+      background: rgba(75,131,209,0.08);
+    }
+
+    .upload-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .upload-box p {
+      margin: 8px 0;
+    }
+
+    .file-info {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: rgba(128,128,128,0.1);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upload-button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #3478d4;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .upload-button:hover {
+      background: #2864b5;
+    }
+
+    .upload-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-message {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .status-message.success {
+      display: block;
+      background: #e5f5e9;
+      color: #206b35;
+    }
+
+    .status-message.error {
+      display: block;
+      background: #fde8e8;
+      color: #a12626;
+    }
+
+    .status-message.loading {
+      display: block;
+      background: rgba(128,128,128,0.12);
+    }
+
+    .skills-section {
+      margin-top: 35px;
+      display: none;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .skill-tag {
+      padding: 9px 16px;
+      border-radius: 20px;
+      background: #e5efff;
+      color: #24599c;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .remove-file {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .upload-container {
+        margin: 20px auto;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="upload-container">
+
+    <div class="upload-header">
+      <h1>Upload Your Resume</h1>
+      <p>
+        Upload your resume to automatically identify your skills
+        and build your job profile.
+      </p>
+    </div>
+
+    <form id="upload-form">
+
+      <div class="upload-box" id="upload-box" role="button"
+           tabindex="0" aria-label="Choose a resume file">
+
+        <div class="upload-icon">📄</div>
+
+        <h3>Choose your resume</h3>
+
+        <p>Drag and drop your file here or click to browse.</p>
+
+        <p style="font-size: 13px; color: gray;">
+          Accepted formats: PDF, DOC, DOCX
+        </p>
+
+        <input
+          type="file"
+          id="resume-file"
+          accept=".pdf,.doc,.docx"
+          hidden
+        >
+
+      </div>
+
+      <div class="file-info" id="file-info">
+        <span id="file-name"></span>
+        <button type="button" class="remove-file"
+                id="remove-file" aria-label="Remove selected file">
+          ✕
+        </button>
+      </div>
+
+      <button type="submit" class="upload-button" id="upload-button" disabled>
+        Upload & Extract Skills
+      </button>
+
+    </form>
+
+    <div id="status-message" class="status-message"
+         role="status" aria-live="polite"></div>
+
+    <section class="skills-section" id="skills-section">
+
+      <h2>Extracted Skills</h2>
+
+      <p>Your resume has been processed. Here are the skills
+         identified in your profile:</p>
+
+      <div class="skills-list" id="skills-list"></div>
+
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { api, showUserName } from "./api.js";
+
+    const form = document.getElementById("upload-form");
+    const fileInput = document.getElementById("resume-file");
+    const uploadBox = document.getElementById("upload-box");
+    const fileInfo = document.getElementById("file-info");
+    const fileName = document.getElementById("file-name");
+    const removeFile = document.getElementById("remove-file");
+    const uploadButton = document.getElementById("upload-button");
+    const statusMessage = document.getElementById("status-message");
+    const skillsSection = document.getElementById("skills-section");
+    const skillsList = document.getElementById("skills-list");
+
+    let selectedFile = null;
+
+    // Display the signed-in user's name if the page has that element.
+    showUserName().catch(console.error);
+
+    // Validate the selected file.
+    function isValidFile(file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      return ["pdf", "doc", "docx"].includes(extension);
+    }
+
+    // Update the selected file.
+    function selectFile(file) {
+      if (!file) return;
+
+      if (!isValidFile(file)) {
+        showStatus("Please select a PDF, DOC, or DOCX file.", "error");
+        return;
+      }
+
+      selectedFile = file;
+
+      fileName.textContent = file.name;
+      fileInfo.style.display = "flex";
+      uploadButton.disabled = false;
+
+      statusMessage.style.display = "none";
+      skillsSection.style.display = "none";
+    }
+
+    // Open the file picker.
+    uploadBox.addEventListener("click", () => fileInput.click());
+
+    uploadBox.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    // Handle file selection.
+    fileInput.addEventListener("change", () => {
+      selectFile(fileInput.files[0]);
+    });
+
+    // Remove the selected file.
+    removeFile.addEventListener("click", () => {
+      selectedFile = null;
+      fileInput.value = "";
+      fileInfo.style.display = "none";
+      uploadButton.disabled = true;
+      skillsSection.style.display = "none";
+      statusMessage.style.display = "none";
+    });
+
+    // Drag and drop support.
+    uploadBox.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      uploadBox.classList.add("dragover");
+    });
+
+    uploadBox.addEventListener("dragleave", () => {
+      uploadBox.classList.remove("dragover");
+    });
+
+    uploadBox.addEventListener("drop", (event) => {
+      event.preventDefault();
+      uploadBox.classList.remove("dragover");
+
+      const file = event.dataTransfer.files[0];
+      selectFile(file);
+    });
+
+    // Display status messages.
+    function showStatus(message, type) {
+      statusMessage.textContent = message;
+      statusMessage.className = "status-message " + type;
+    }
+
+    // Display extracted skills as tags.
+    function displaySkills(profile) {
+      // Support common API response structures.
+      const skills =
+        profile?.skills ??
+        profile?.profile?.skills ??
+        profile?.data?.skills ??
+        [];
+
+      skillsList.innerHTML = "";
+
+      if (!Array.isArray(skills) || skills.length === 0) {
+        skillsSection.style.display = "none";
+        showStatus(
+          "Your resume was uploaded, but no skills were returned.",
+          "error"
+        );
+        return;
+      }
+
+      skills.forEach((skill) => {
+        const tag = document.createElement("span");
+        tag.className = "skill-tag";
+
+        // Support either string skills or objects containing a name.
+        tag.textContent = typeof skill === "string"
+          ? skill
+          : skill.name || skill.skill || skill.title || "";
+
+        if (tag.textContent) {
+          skillsList.appendChild(tag);
+        }
+      });
+
+      skillsSection.style.display = "block";
+
+      if (!skillsList.children.length) {
+        skillsSection.style.display = "none";
+        showStatus("No recognizable skills were returned.", "error");
+      }
+    }
+
+    // Upload the resume and generate the user's profile.
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!selectedFile) {
+        showStatus("Please select a resume first.", "error");
+        return;
+      }
+
+      uploadButton.disabled = true;
+      showStatus("Uploading resume...", "loading");
+      skillsSection.style.display = "none";
+
+      try {
+        // Step 1: Upload the resume.
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        await api("/api/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        // Step 2: Generate the user's profile.
+        showStatus("Resume uploaded! Extracting your skills...", "loading");
+
+        const profile = await api("/api/profile", {
+          method: "POST"
+        });
+
+        // Step 3: Display the returned skills.
+        displaySkills(profile);
+
+        if (skillsSection.style.display === "block") {
+          showStatus("Resume successfully uploaded and processed!", "success");
+        }
+
+      } catch (error) {
+        console.error("Resume upload error:", error);
+        showStatus(
+          error.message || "Something went wrong while processing your resume.",
+          "error"
+        );
+      } finally {
+        uploadButton.disabled = false;
+      }
+    });
+
+  </script>
+
+</body>
+</html>

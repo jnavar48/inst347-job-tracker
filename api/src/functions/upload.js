@@ -61,7 +61,7 @@ app.http("upload", {
         return { status: 400, jsonBody: { error: "no file found. use the field name 'file'" } };
       }
 
-      const userId = safeName(form.get("userId") || "demo");
+      const userId = safeName(form.get("userId") || request.headers.get("x-user-id") || "demo");
       const fileName = safeName(file.name);
       const ext = fileName.includes(".") ? fileName.slice(fileName.lastIndexOf(".")).toLowerCase() : "";
       if (!ALLOWED.includes(ext)) {

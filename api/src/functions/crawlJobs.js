@@ -5,8 +5,9 @@ const { getPostingsContainer } = require("../db");
 
 // Only sources approved in docs/source-review.md
 const SOURCES = [
-  { type: "lever", company: "leverdemo" },
-  { type: "greenhouse", company: "vaulttec" },
+  { type: "greenhouse", company: "gitlab" },
+  { type: "greenhouse", company: "asana" },
+  { type: "greenhouse", company: "cloudflare" },
 ];
 
 async function fetchGreenhouse(company) {

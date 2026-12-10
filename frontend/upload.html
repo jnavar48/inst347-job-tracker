@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -249,7 +248,7 @@
         const formData = new FormData();
         formData.append("file", selectedFile);
 
-        await api("/api/upload", {
+        await api("/upload", {
           method: "POST",
           body: formData
         });
@@ -257,7 +256,7 @@
         // Step 2: Generate the user's profile.
         showStatus("Resume uploaded! Extracting your skills...", "loading");
 
-        const profile = await api("/api/profile", {
+        const profile = await api("/profile", {
           method: "POST"
         });
 

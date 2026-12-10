@@ -16,7 +16,7 @@ const { app } = require("@azure/functions");
 const { BlobServiceClient } = require("@azure/storage-blob");
 const { CosmosClient } = require("@azure/cosmos");
 const pdfParse = require("pdf-parse/lib/pdf-parse.js"); // direct path avoids pdf-parse's debug-mode bug
-const { findSkillsInText, getSkillsSection, chunkText } = require("../skills");
+const { findSkillsInText, getSkillItems, NOT_SKILLS, chunkText } = require("../skills");
 
 function safeName(name) {
   const cleaned = String(name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
@@ -94,14 +94,11 @@ app.http("profile", {
       // 2) AI key phrases: keep ones that match our list, or sit in the resume's Skills section
       try {
         const phrases = await getKeyPhrases(text);
-        const section = getSkillsSection(text).toLowerCase();
+        const listed = new Set(getSkillItems(text)); // items the person actually wrote under "Skills"
         for (const p of phrases) {
           const phrase = p.trim().toLowerCase();
-          if (findSkillsInText(phrase).length) {
-            findSkillsInText(phrase).forEach((s) => found.add(s));
-          } else if (section && phrase.split(/\s+/).length <= 3 && phrase.length <= 30 && section.includes(phrase)) {
-            found.add(phrase);
-          }
+          findSkillsInText(phrase).forEach((s) => found.add(s)); // phrase contains a known skill
+          if (listed.has(phrase) && !NOT_SKILLS.has(phrase)) found.add(phrase); // AI agrees with their skills list
         }
       } catch (e) {
         context.warn("Language service failed, using skills list only: " + e.message);

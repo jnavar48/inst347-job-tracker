@@ -49,11 +49,42 @@ function findSkillsInText(text) {
   return SKILLS.filter((s) => containsSkill(lower, s));
 }
 
-// Roughly the part of the resume under a "Skills" heading (empty string if none)
+// Words that show up as "key phrases" but are never skills
+const NOT_SKILLS = new Set([
+  "name", "email", "phone", "address", "summary", "objective", "experience", "education",
+  "projects", "skills", "work", "team", "accuracy", "business flow", "coding", "responsibilities",
+  "intern", "internship", "student", "university", "college", "gpa", "present", "current",
+  "years", "year", "month", "months", "company", "role", "position", "details", "references",
+  "linkedin", "portfolio", "resume", "city", "state", "country", "date", "title",
+]);
+
+const SECTION_HEADINGS = /^(work |professional |relevant )?(experience|education|projects?|certifications?|certificates|awards|honors|activities|leadership|interests|volunteer(ing)?( experience)?|summary|objective|profile|publications|references|employment)\b/i;
+
+// The text under a "Skills" heading, stopping at the next section heading.
 function getSkillsSection(text) {
-  const m = /(^|\n)[ \t]*(technical |core |key )?skills[^\n]*\n/i.exec(text || "");
-  if (!m) return "";
-  return text.slice(m.index + m[0].length).slice(0, 800);
+  const lines = (text || "").split(/\r?\n/);
+  const out = [];
+  let inside = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!inside) {
+      // heading line like "Skills", "Technical Skills", "Skills & Tools", "SKILLS:"
+      if (/^(technical |core |key |relevant )?skills\b.{0,25}:?$/i.test(line)) inside = true;
+      continue;
+    }
+    if (line.length < 40 && SECTION_HEADINGS.test(line)) break; // next section started
+    out.push(line);
+    if (out.length > 15) break;
+  }
+  return out.join("\n");
+}
+
+// Break the skills section into its individual items (split on commas, bullets, pipes, line breaks)
+function getSkillItems(text) {
+  return getSkillsSection(text)
+    .split(/[,;|\n\u2022\u00b7\u25aa\u25cf]+|\s-\s/)
+    .map((x) => x.replace(/^[\s\-*:]+|[\s:.]+$/g, "").toLowerCase())
+    .filter((x) => x && x.length <= 30 && x.split(/\s+/).length <= 3 && !NOT_SKILLS.has(x));
 }
 
 // Split long text into pieces under the Language service's per-document limit
@@ -63,4 +94,4 @@ function chunkText(text, size = 4500) {
   return chunks;
 }
 
-module.exports = { SKILLS, findSkillsInText, getSkillsSection, chunkText, containsSkill };
+module.exports = { SKILLS, NOT_SKILLS, findSkillsInText, getSkillsSection, getSkillItems, chunkText, containsSkill };

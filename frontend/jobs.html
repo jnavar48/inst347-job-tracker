@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,220 +47,145 @@
             <input
                 type="text"
                 id="searchInput"
-                placeholder="Search job title or company..."
+                placeholder="Search job title, company or location..."
+                aria-label="Search jobs"
             >
 
             <select id="locationFilter">
                 <option value="">All Locations</option>
-                <option value="Remote">Remote</option>
-                <option value="New York">New York</option>
-                <option value="Washington">Washington, DC</option>
-            </select>
-
-            <select id="typeFilter">
-                <option value="">All Job Types</option>
-                <option value="Full-time">Full-time</option>
-                <option value="Part-time">Part-time</option>
-                <option value="Internship">Internship</option>
             </select>
 
         </section>
 
-        <!-- Job Listings -->
+        <!-- Job Listings (filled in by the script below from /api/jobs) -->
         <section class="jobs-section">
 
             <div class="jobs-heading">
                 <h2>Available Jobs</h2>
-                <span id="jobCount">4 jobs found</span>
+                <span id="jobCount">Loading jobs...</span>
             </div>
 
-            <div class="jobs-list" id="jobsList">
-
-                <!-- Job 1 -->
-                <article class="job-card"
-                    data-title="Software Engineer"
-                    data-company="Microsoft"
-                    data-location="Remote"
-                    data-type="Full-time">
-
-                    <div class="job-card-top">
-                        <div>
-                            <h3>Software Engineer</h3>
-                            <p class="company-name">Microsoft</p>
-                        </div>
-                        <span class="job-type">Full-time</span>
-                    </div>
-
-                    <div class="job-details">
-                        <span>📍 Remote</span>
-                        <span>💰 $85,000 - $120,000</span>
-                    </div>
-
-                    <p class="job-description">
-                        Help develop and maintain software
-                        applications while collaborating with
-                        a team of engineers.
-                    </p>
-
-                    <a href="#" class="job-button">View Job</a>
-                </article>
-
-                <!-- Job 2 -->
-                <article class="job-card"
-                    data-title="Data Analyst"
-                    data-company="Google"
-                    data-location="New York"
-                    data-type="Full-time">
-
-                    <div class="job-card-top">
-                        <div>
-                            <h3>Data Analyst</h3>
-                            <p class="company-name">Google</p>
-                        </div>
-                        <span class="job-type">Full-time</span>
-                    </div>
-
-                    <div class="job-details">
-                        <span>📍 New York</span>
-                        <span>💰 $75,000 - $105,000</span>
-                    </div>
-
-                    <p class="job-description">
-                        Analyze business data, identify trends,
-                        and help teams make informed decisions.
-                    </p>
-
-                    <a href="#" class="job-button">View Job</a>
-                </article>
-
-                <!-- Job 3 -->
-                <article class="job-card"
-                    data-title="Marketing Intern"
-                    data-company="Amazon"
-                    data-location="Washington"
-                    data-type="Internship">
-
-                    <div class="job-card-top">
-                        <div>
-                            <h3>Marketing Intern</h3>
-                            <p class="company-name">Amazon</p>
-                        </div>
-                        <span class="job-type">Internship</span>
-                    </div>
-
-                    <div class="job-details">
-                        <span>📍 Washington, DC</span>
-                        <span>💰 $25 - $30 / hour</span>
-                    </div>
-
-                    <p class="job-description">
-                        Support marketing campaigns, research
-                        customer trends, and assist with
-                        promotional projects.
-                    </p>
-
-                    <a href="#" class="job-button">View Job</a>
-                </article>
-
-                <!-- Job 4 -->
-                <article class="job-card"
-                    data-title="Web Developer"
-                    data-company="Adobe"
-                    data-location="Remote"
-                    data-type="Part-time">
-
-                    <div class="job-card-top">
-                        <div>
-                            <h3>Web Developer</h3>
-                            <p class="company-name">Adobe</p>
-                        </div>
-                        <span class="job-type">Part-time</span>
-                    </div>
-
-                    <div class="job-details">
-                        <span>📍 Remote</span>
-                        <span>💰 $35 - $45 / hour</span>
-                    </div>
-
-                    <p class="job-description">
-                        Build and improve web applications
-                        using modern frontend technologies.
-                    </p>
-
-                    <a href="#" class="job-button">View Job</a>
-                </article>
-
-            </div>
+            <div class="jobs-list" id="jobsList"></div>
 
             <p id="noResults" hidden>
                 No jobs match your search. Try changing your filters.
             </p>
 
-        </section>
-            <!-- Search Bar -->
-        <section class="job-search">
-
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="Search by job title or company..."
-                aria-label="Search jobs"
-            >
+            <p id="loadError" hidden></p>
 
         </section>
 
-            <!-- Job Listings -->
-        <section class="jobs-section">
-
-            <div class="jobs-heading">
-                <h2>Available Jobs</h2>
-                <span id="jobCount">4 jobs found</span>
-            </div>
-
-            <div class="jobs-list" id="jobsList">
-
-                <!-- Your job cards go here -->
-
-            </div>
-
-            <p id="noResults" hidden>
-                No jobs match your search.
-            </p>
-
-        </section>
-        
     </main>
 
-    <!-- Search and Filtering -->
-    <script>
-        const searchInput = document.getElementById("searchInput");
-        const jobs = document.querySelectorAll(".job-card");
+    <script type="module">
+        import { api } from "./api.js";
 
-        function filterJobs() {
-            const search = searchInput.value.toLowerCase().trim();
-            let visibleCount = 0;
+        const searchInput    = document.getElementById("searchInput");
+        const locationFilter = document.getElementById("locationFilter");
+        const jobsList       = document.getElementById("jobsList");
+        const jobCount       = document.getElementById("jobCount");
+        const noResults      = document.getElementById("noResults");
+        const loadError      = document.getElementById("loadError");
 
-            jobs.forEach(job => {
-                const title = job.dataset.title.toLowerCase();
-                const company = job.dataset.company.toLowerCase();
+        let loadedJobs = [];          // what the last /api/jobs call returned
+        let locationsBuilt = false;   // build the dropdown once, from the first (unfiltered) load
 
-                const matches =
-                    title.includes(search) ||
-                    company.includes(search);
+        // Build one job card. textContent is used (not innerHTML) because
+        // job data comes from outside companies and must never be treated as HTML.
+        function makeCard(job) {
+            const card = document.createElement("article");
+            card.className = "job-card";
 
-                job.hidden = !matches;
+            const top = document.createElement("div");
+            top.className = "job-card-top";
+            const titleBox = document.createElement("div");
+            const h3 = document.createElement("h3");
+            h3.textContent = job.title || "Untitled role";
+            const company = document.createElement("p");
+            company.className = "company-name";
+            company.textContent = job.company || "";
+            titleBox.append(h3, company);
+            top.append(titleBox);
+            card.append(top);
 
-                if (matches) visibleCount++;
-            });
+            const details = document.createElement("div");
+            details.className = "job-details";
+            const loc = document.createElement("span");
+            loc.textContent = "\u{1F4CD} " + (job.location || "Location not listed");
+            details.append(loc);
+            if (job.postedAt) {
+                const date = new Date(job.postedAt);
+                if (!isNaN(date)) {
+                    const posted = document.createElement("span");
+                    posted.textContent = "\u{1F4C5} Posted " + date.toLocaleDateString();
+                    details.append(posted);
+                }
+            }
+            card.append(details);
 
-            document.getElementById("jobCount").textContent =
-                `${visibleCount} jobs found`;
-
-            document.getElementById("noResults").hidden =
-                visibleCount !== 0;
+            // only link to real web addresses
+            if (/^https?:\/\//i.test(job.sourceUrl || "")) {
+                const link = document.createElement("a");
+                link.className = "job-button";
+                link.href = job.sourceUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "View Job";
+                card.append(link);
+            }
+            return card;
         }
 
-        searchInput.addEventListener("input", filterJobs);
+        function buildLocationOptions(jobs) {
+            const places = [...new Set(jobs.map(j => (j.location || "").trim()).filter(Boolean))].sort();
+            for (const place of places) {
+                const opt = document.createElement("option");
+                opt.value = place;
+                opt.textContent = place;
+                locationFilter.append(opt);
+            }
+            locationsBuilt = true;
+        }
+
+        // Show the loaded jobs, narrowed by the location dropdown
+        function render() {
+            const place = locationFilter.value;
+            const shown = place ? loadedJobs.filter(j => (j.location || "").trim() === place) : loadedJobs;
+
+            jobsList.replaceChildren(...shown.map(makeCard));
+            jobCount.textContent = `${shown.length} job${shown.length === 1 ? "" : "s"} found`;
+            noResults.hidden = shown.length !== 0;
+        }
+
+        // Ask the backend for jobs (the search word is handled by GET /api/jobs?q=...)
+        async function loadJobs() {
+            const q = searchInput.value.trim();
+            const path = "/jobs?limit=30" + (q ? "&q=" + encodeURIComponent(q) : "");
+            try {
+                const data = await api(path);
+                loadError.hidden = true;
+                loadedJobs = data.jobs || [];
+                if (!locationsBuilt) buildLocationOptions(loadedJobs);
+                render();
+            } catch (err) {
+                console.error("Could not load jobs:", err);
+                jobsList.replaceChildren();
+                jobCount.textContent = "";
+                noResults.hidden = true;
+                loadError.textContent = "Couldn't load jobs: " + err.message;
+                loadError.hidden = false;
+            }
+        }
+
+        // Wait until the person stops typing for a moment before searching
+        let timer;
+        searchInput.addEventListener("input", () => {
+            clearTimeout(timer);
+            timer = setTimeout(loadJobs, 300);
+        });
+        locationFilter.addEventListener("change", render);
+
+        loadJobs();
     </script>
 
 </body>

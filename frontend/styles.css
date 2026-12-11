@@ -608,5 +608,73 @@ body {
     .skills-section {
         padding: 20px;
     }
-
 }
+    /* =================================
+   BOARD PAGE
+================================= */
+
+.board {
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 24px;
+
+    display: grid;
+    grid-template-columns: repeat(5, minmax(220px, 1fr));
+    gap: 20px;
+
+    overflow-x: auto;
+}
+
+.column {
+    background: #eeeaf5;
+    border: 1px solid #e5e1ec;
+    border-radius: 12px;
+    padding: 18px;
+    min-height: 400px;
+}
+
+.column h2 {
+    font-size: 17px;
+    color: #6644a8;
+    margin: 0 0 18px;
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Board mobile styles */
+
+@media (max-width: 800px) {
+    .board {
+        grid-template-columns: repeat(5, 240px);
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 550px) {
+    .header-container {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .main-nav a {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    .user-name {
+        font-size: 12px;
+    }
+}
+
+

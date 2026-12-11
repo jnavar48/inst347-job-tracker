@@ -70,7 +70,7 @@
     </main>
 
     <script type="module">
-      import { api } from "./api.js";
+      import { api, showUserName } from "./api.js";
 
       const searchInput = document.getElementById("searchInput");
       const locationFilter = document.getElementById("locationFilter");
@@ -211,6 +211,7 @@
       });
       locationFilter.addEventListener("change", render);
 
+      showUserName().catch(console.error);
       loadJobs();
     </script>
   </body>

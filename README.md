@@ -71,8 +71,6 @@ Only sources whose terms allow it are crawled; see `docs/source-reviews.md`. The
 
 ## Configuration
 
-Settings live in Azure, never in code. Names only, no values:
-
 | Where | Setting | Purpose |
 | --- | --- | --- |
 | Web App | `API_BASE` | The Function App address ending in `/api` |
@@ -92,11 +90,6 @@ api/src/skills.js skill matching used by /api/profile
 docs/             source review and project notes
 .github/workflows GitHub Actions deploy pipelines for the Web App and Function App
 ```
-
-## Run it locally (optional)
-
-- **Website:** `cd frontend`, set `API_BASE`, then `npm start` (http://localhost:8080). Sign-in only works on Azure, so locally you are a test user.
-- **API:** install Azure Functions Core Tools, copy `api/local.settings.example.json` to `api/local.settings.json` and fill in the settings above (never commit it), then `cd api`, `npm install`, `npm start`.
 
 ## Limitations
 

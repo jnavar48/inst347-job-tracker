@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Job Tracker | Jobs</title>
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* "All jobs / Best matches" switch and the match lines on each card */
+      .view-toggle { display: flex; gap: 8px; margin: 0 0 16px; }
+      .view-toggle button {
+        border: 1px solid #d9d3ec; background: #fff; color: #4b3a8c;
+        padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+      }
+      .view-toggle button.active { background: #6b46c1; border-color: #6b46c1; color: #fff; }
+      .match-line, .learn-line { margin: 8px 0 0; font-size: 14px; }
+      .match-line { color: #22543d; }
+      .learn-line { color: #744210; }
+      .match-line b, .learn-line b { font-weight: 700; }
+      #matchNote { margin: 0 0 12px; color: #555; }
+    </style>
   </head>
 
   <body>
@@ -38,6 +52,12 @@
         </p>
       </section>
 
+      <!-- All jobs, or the jobs that fit your resume best (GET /api/matches) -->
+      <div class="view-toggle" role="tablist" aria-label="Which jobs to show">
+        <button type="button" id="viewAll" class="active" role="tab" aria-selected="true">All jobs</button>
+        <button type="button" id="viewMatches" role="tab" aria-selected="false">Best matches for you</button>
+      </div>
+
       <!-- Search and Filters -->
       <section class="job-search">
         <input
@@ -52,12 +72,14 @@
         </select>
       </section>
 
-      <!-- Job Listings (filled in by the script below from /api/jobs) -->
+      <!-- Job Listings (filled in by the script below from /api/jobs or /api/matches) -->
       <section class="jobs-section">
         <div class="jobs-heading">
-          <h2>Available Jobs</h2>
+          <h2 id="listTitle">Available Jobs</h2>
           <span id="jobCount">Loading jobs...</span>
         </div>
+
+        <p id="matchNote" hidden></p>
 
         <div class="jobs-list" id="jobsList"></div>
 
@@ -78,9 +100,24 @@
       const jobCount = document.getElementById("jobCount");
       const noResults = document.getElementById("noResults");
       const loadError = document.getElementById("loadError");
+      const viewAll = document.getElementById("viewAll");
+      const viewMatches = document.getElementById("viewMatches");
+      const listTitle = document.getElementById("listTitle");
+      const matchNote = document.getElementById("matchNote");
 
-      let loadedJobs = []; // what the last /api/jobs call returned
+      let loadedJobs = []; // what the last /api/jobs or /api/matches call returned
       let locationsBuilt = false; // build the dropdown once, from the first (unfiltered) load
+      let view = "all"; // "all" or "matches"
+
+      // One line of text with a bold label, e.g. "Matches 3 of your skills: python, bash"
+      function labeledLine(className, label, text) {
+        const p = document.createElement("p");
+        p.className = className;
+        const b = document.createElement("b");
+        b.textContent = label;
+        p.append(b, " " + text);
+        return p;
+      }
 
       // Build one job card. textContent is used (not innerHTML) because
       // job data comes from outside companies and must never be treated as HTML.
@@ -103,19 +140,28 @@
         const details = document.createElement("div");
         details.className = "job-details";
         const loc = document.createElement("span");
-        loc.textContent =
-          "\u{1F4CD} " + (job.location || "Location not listed");
+        loc.textContent = "\u{1F4CD} " + (job.location || "Location not listed");
         details.append(loc);
         if (job.postedAt) {
           const date = new Date(job.postedAt);
           if (!isNaN(date)) {
             const posted = document.createElement("span");
-            posted.textContent =
-              "\u{1F4C5} Posted " + date.toLocaleDateString();
+            posted.textContent = "\u{1F4C5} Posted " + date.toLocaleDateString();
             details.append(posted);
           }
         }
         card.append(details);
+
+        // Match view: which of your skills this job asks for, and what to learn
+        if (Array.isArray(job.matched) && job.matched.length) {
+          const n = job.matched.length;
+          card.append(
+            labeledLine("match-line", `✓ Matches ${n} of your skill${n === 1 ? "" : "s"}:`, job.matched.join(", "))
+          );
+          if (Array.isArray(job.missing) && job.missing.length) {
+            card.append(labeledLine("learn-line", "Skills to learn:", job.missing.join(", ")));
+          }
+        }
 
         // only link to real web addresses
         if (/^https?:\/\//i.test(job.sourceUrl || "")) {
@@ -157,9 +203,7 @@
 
       function buildLocationOptions(jobs) {
         const places = [
-          ...new Set(
-            jobs.map((j) => (j.location || "").trim()).filter(Boolean),
-          ),
+          ...new Set(jobs.map((j) => (j.location || "").trim()).filter(Boolean)),
         ].sort();
         for (const place of places) {
           const opt = document.createElement("option");
@@ -179,29 +223,79 @@
 
         jobsList.replaceChildren(...shown.map(makeCard));
         jobCount.textContent = `${shown.length} job${shown.length === 1 ? "" : "s"} found`;
-        noResults.hidden = shown.length !== 0;
+        noResults.hidden = shown.length !== 0 || view === "matches";
+      }
+
+      function showError(err, what) {
+        console.error("Could not load " + what + ":", err);
+        jobsList.replaceChildren();
+        jobCount.textContent = "";
+        noResults.hidden = true;
+        loadError.textContent = "Couldn't load " + what + ": " + err.message;
+        loadError.hidden = false;
       }
 
       // Ask the backend for jobs (the search word is handled by GET /api/jobs?q=...)
       async function loadJobs() {
         const q = searchInput.value.trim();
-        const path =
-          "/jobs?limit=30" + (q ? "&q=" + encodeURIComponent(q) : "");
+        const path = "/jobs?limit=30" + (q ? "&q=" + encodeURIComponent(q) : "");
         try {
           const data = await api(path);
+          if (view !== "all") return; // the person switched views while this loaded
           loadError.hidden = true;
           loadedJobs = data.jobs || [];
           if (!locationsBuilt) buildLocationOptions(loadedJobs);
           render();
         } catch (err) {
-          console.error("Could not load jobs:", err);
-          jobsList.replaceChildren();
-          jobCount.textContent = "";
-          noResults.hidden = true;
-          loadError.textContent = "Couldn't load jobs: " + err.message;
-          loadError.hidden = false;
+          showError(err, "jobs");
         }
       }
+
+      // Jobs ranked by how many of your resume skills they ask for (GET /api/matches)
+      async function loadMatches() {
+        jobCount.textContent = "Finding your matches...";
+        try {
+          const data = await api("/matches?limit=30");
+          if (view !== "matches") return;
+          loadError.hidden = true;
+          loadedJobs = data.jobs || [];
+          matchNote.replaceChildren();
+          if (!data.hasProfile) {
+            const link = document.createElement("a");
+            link.href = "upload.html";
+            link.textContent = "Upload your resume";
+            matchNote.append(link, " so we can find the jobs that fit your skills.");
+          } else if (loadedJobs.length === 0) {
+            matchNote.textContent = "None of the newest jobs ask for your skills yet. Check back after the next crawl.";
+          } else {
+            matchNote.textContent = "Ranked by how many of your resume skills each job asks for. Your skills: " +
+              (data.skills || []).join(", ") + ".";
+          }
+          matchNote.hidden = false;
+          render();
+        } catch (err) {
+          showError(err, "your matches");
+        }
+      }
+
+      function setView(next) {
+        view = next;
+        const matches = next === "matches";
+        viewAll.classList.toggle("active", !matches);
+        viewMatches.classList.toggle("active", matches);
+        viewAll.setAttribute("aria-selected", String(!matches));
+        viewMatches.setAttribute("aria-selected", String(matches));
+        listTitle.textContent = matches ? "Best Matches for You" : "Available Jobs";
+        searchInput.disabled = matches; // search works on the full list only
+        locationFilter.value = "";
+        matchNote.hidden = true;
+        loadError.hidden = true;
+        if (matches) loadMatches();
+        else loadJobs();
+      }
+
+      viewAll.addEventListener("click", () => setView("all"));
+      viewMatches.addEventListener("click", () => setView("matches"));
 
       // Wait until the person stops typing for a moment before searching
       let timer;
@@ -212,7 +306,9 @@
       locationFilter.addEventListener("change", render);
 
       showUserName().catch(console.error);
-      loadJobs();
+
+      // jobs.html?view=matches opens straight on the matches (the Upload page links here)
+      setView(new URLSearchParams(location.search).get("view") === "matches" ? "matches" : "all");
     </script>
   </body>
 </html>

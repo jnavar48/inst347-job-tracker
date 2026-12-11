@@ -127,6 +127,31 @@
           link.textContent = "View Job";
           card.append(link);
         }
+
+        // Save this job to the user's board (POST /api/applications)
+        const save = document.createElement("button");
+        save.type = "button";
+        save.className = "job-button save-button";
+        save.style.border = "none";
+        save.style.cursor = "pointer";
+        save.style.marginLeft = "8px";
+        save.textContent = "Save to board";
+        save.addEventListener("click", async () => {
+          save.disabled = true;
+          save.textContent = "Saving...";
+          try {
+            await api("/applications", {
+              method: "POST",
+              body: JSON.stringify({ postingId: job.id }),
+            });
+            save.textContent = "Saved ✓";
+          } catch (err) {
+            console.error("Could not save job:", err);
+            save.textContent = "Couldn't save - try again";
+            save.disabled = false;
+          }
+        });
+        card.append(save);
         return card;
       }
 

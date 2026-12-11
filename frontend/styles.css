@@ -8,13 +8,13 @@ body {
   font-family: system-ui, sans-serif;
   margin: 0;
   padding: 0;
-  color: #1e1b2e;
-  background-color: #f7f6fa;
+  color: #172033;
+  background-color: #f3f4f6;
 }
 
 .app-header {
   background-color: #ffffff;
-  border-bottom: 1px solid #e5e1ec;
+  border-bottom: 1px solid #d1d5db;
 }
 
 .header-container {
@@ -31,7 +31,7 @@ body {
 .app-name {
   font-size: 22px;
   font-weight: 750;
-  color: #6644a8;
+  color: #17365d;
   text-decoration: none;
 }
 
@@ -43,15 +43,15 @@ body {
 
 .main-nav a {
   text-decoration: none;
-  color: #5c5668;
+  color: #4b5563;
   padding: 10px 16px;
   border-radius: 8px;
 }
 
 .main-nav a.active,
 .main-nav a:hover {
-  background-color: #eee8f8;
-  color: #6644a8;
+  background-color: #e3eaf3;
+  color: #17365d;
 }
 
 .user-info {
@@ -64,7 +64,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: #6644a8;
+  background-color: #17365d;
   color: white;
   display: flex;
   align-items: center;
@@ -93,7 +93,7 @@ body {
   padding: 36px;
   border-radius: 14px;
   margin-bottom: 36px;
-  border: 1px solid #e5e1ec;
+  border: 1px solid #d1d5db;
 }
 
 .welcome-section h1 {
@@ -130,14 +130,14 @@ body {
   align-items: flex-start;
 
   background: #ffffff;
-  border: 1px solid #e5e1ec;
+  border: 1px solid #d1d5db;
   border-radius: 14px;
 
   padding: 26px;
   min-height: 230px;
 
   text-decoration: none;
-  color: #1e1b2e;
+  color: #172033;
 
   transition:
     transform 0.2s,
@@ -146,7 +146,7 @@ body {
 
 .dashboard-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(50, 30, 80, 0.1);
+  box-shadow: 0 8px 24px rgba(23, 54, 93, 0.1);
 }
 
 .card-icon {
@@ -157,7 +157,7 @@ body {
 .dashboard-card h3 {
   font-size: 21px;
   margin: 0 0 10px;
-  color: #6644a8;
+  color: #17365d;
 }
 
 .dashboard-card p {
@@ -168,7 +168,7 @@ body {
 }
 
 .card-link {
-  color: #6644a8;
+  color: #17365d;
   font-size: 14px;
   font-weight: 700;
   margin-top: auto;
@@ -232,7 +232,7 @@ body {
 .job-search input,
 .job-search select {
   padding: 13px 14px;
-  border: 1px solid #ddd7e8;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: white;
   font-size: 14px;
@@ -276,14 +276,14 @@ body {
 
 .job-card {
   background: white;
-  border: 1px solid #e5e1ec;
+  border: 1px solid #d1d5db;
   border-radius: 12px;
   padding: 24px;
   transition: box-shadow 0.2s;
 }
 
 .job-card:hover {
-  box-shadow: 0 5px 18px rgba(50, 30, 80, 0.08);
+  box-shadow: 0 5px 18px rgba(23, 54, 93, 0.08);
 }
 
 .job-card[hidden] {
@@ -298,20 +298,20 @@ body {
 }
 
 .job-card h3 {
-  color: #292333;
+  color: #172033;
   font-size: 19px;
   margin: 0 0 5px;
 }
 
 .company-name {
-  color: #6644a8;
+  color: #17365d;
   font-weight: 600;
   margin: 0;
 }
 
 .job-type {
-  background: #eee8f8;
-  color: #6644a8;
+  background: #e3eaf3;
+  color: #17365d;
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 12px;
@@ -341,7 +341,7 @@ body {
 
 .job-button {
   display: inline-block;
-  background: #6644a8;
+  background: #17365d;
   color: white;
   text-decoration: none;
   padding: 10px 20px;
@@ -351,7 +351,7 @@ body {
 }
 
 .job-button:hover {
-  background: #52358c;
+  background: #102744;
 }
 
 /* No results */
@@ -413,14 +413,14 @@ body {
   padding: 30px;
   border-radius: 14px;
   margin-bottom: 28px;
-  border: 1px solid #e5e1ec;
+  border: 1px solid #d1d5db;
 }
 
 .upload-header h1 {
   font-size: 30px;
   margin-top: 0;
   margin-bottom: 10px;
-  color: #1e1b2e;
+  color: #172033;
 }
 
 .upload-header p {
@@ -434,7 +434,7 @@ body {
 
 .upload-box {
   background: #ffffff;
-  border: 2px dashed #c9bfdc;
+  border: 2px dashed #94a3b8;
   border-radius: 14px;
   padding: 50px 20px;
   text-align: center;
@@ -446,8 +446,8 @@ body {
 
 .upload-box:hover,
 .upload-box.dragover {
-  border-color: #6644a8;
-  background: #f5f1fb;
+  border-color: #17365d;
+  background: #edf2f7;
 }
 
 .upload-icon {
@@ -456,7 +456,7 @@ body {
 }
 
 .upload-box h3 {
-  color: #6644a8;
+  color: #17365d;
   font-size: 20px;
   margin: 0 0 10px;
 }
@@ -471,16 +471,16 @@ body {
 
 .file-info {
   background: #ffffff;
-  border: 1px solid #e5e1ec;
+  border: 1px solid #d1d5db;
   border-radius: 10px;
   padding: 15px 18px;
   margin-top: 16px;
-  color: #1e1b2e;
+  color: #172033;
   font-size: 14px;
 }
 
 .remove-file {
-  color: #6644a8;
+  color: #17365d;
   font-size: 18px;
   border: none;
   background: transparent;
@@ -491,7 +491,7 @@ body {
 
 .upload-button {
   width: 100%;
-  background: #6644a8;
+  background: #17365d;
   color: #ffffff;
   padding: 14px;
   margin-top: 20px;
@@ -505,11 +505,11 @@ body {
 }
 
 .upload-button:hover {
-  background: #52358c;
+  background: #102744;
 }
 
 .upload-button:disabled {
-  background: #aaa0bb;
+  background: #9ca3af;
   cursor: not-allowed;
 }
 
@@ -539,23 +539,23 @@ body {
 
 .status-message.loading {
   display: block;
-  background: #eee8f8;
-  color: #6644a8;
-  border: 1px solid #ded3ef;
+  background: #e3eaf3;
+  color: #17365d;
+  border: 1px solid #cbd5e1;
 }
 
 /* Extracted skills */
 
 .skills-section {
   background: #ffffff;
-  border: 1px solid #e5e1ec;
+  border: 1px solid #d1d5db;
   border-radius: 14px;
   padding: 26px;
   margin-top: 30px;
 }
 
 .skills-section h2 {
-  color: #6644a8;
+  color: #17365d;
   font-size: 22px;
   margin-top: 0;
   margin-bottom: 10px;
@@ -577,8 +577,8 @@ body {
 /* Individual skill tags */
 
 .skill-tag {
-  background: #eee8f8;
-  color: #6644a8;
+  background: #e3eaf3;
+  color: #17365d;
   padding: 9px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -626,8 +626,8 @@ body {
 }
 
 .column {
-  background: #eeeaf5;
-  border: 1px solid #e5e1ec;
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
   border-radius: 12px;
   padding: 18px;
   min-height: 400px;
@@ -635,7 +635,7 @@ body {
 
 .column h2 {
   font-size: 17px;
-  color: #6644a8;
+  color: #17365d;
   margin: 0 0 18px;
 }
 

@@ -1,16 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Board - Job Tracker</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header>
-    <div class="header-container">
-
-      <a href="index.html" class="app-name">Job Tracker</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Board - Job Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <a href="index.html" class="app-name">Job Tracker</a>
 
         <nav class="main-nav">
           <a href="index.html">Home</a>
@@ -20,21 +19,36 @@
         </nav>
 
         <div class="user-info">
-          <span class="user-avatar"></span>  
+          <span class="user-avatar"></span>
           <span id="user-name"></span>
           <a href="/.auth/logout">Log out</a>
         </div>
       </div>
-  </header>
+    </header>
 
-  <main class="board">
-    <section class="column" data-status="Saved"><h2>Saved</h2><div class="cards"></div></section>
-    <section class="column" data-status="Applied"><h2>Applied</h2><div class="cards"></div></section>
-    <section class="column" data-status="Interviewing"><h2>Interviewing</h2><div class="cards"></div></section>
-    <section class="column" data-status="Offer"><h2>Offer</h2><div class="cards"></div></section>
-    <section class="column" data-status="Rejected"><h2>Rejected</h2><div class="cards"></div></section>
-  </main>
+    <main class="board">
+      <section class="column" data-status="Saved">
+        <h2>Saved</h2>
+        <div class="cards"></div>
+      </section>
+      <section class="column" data-status="Applied">
+        <h2>Applied</h2>
+        <div class="cards"></div>
+      </section>
+      <section class="column" data-status="Interviewing">
+        <h2>Interviewing</h2>
+        <div class="cards"></div>
+      </section>
+      <section class="column" data-status="Offer">
+        <h2>Offer</h2>
+        <div class="cards"></div>
+      </section>
+      <section class="column" data-status="Rejected">
+        <h2>Rejected</h2>
+        <div class="cards"></div>
+      </section>
+    </main>
 
-  <script type="module" src="board.js"></script>
-</body>
+    <script type="module" src="board.js"></script>
+  </body>
 </html>

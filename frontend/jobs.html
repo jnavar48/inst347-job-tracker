@@ -1,193 +1,192 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Job Tracker | Jobs</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<body>
-
+  <body>
     <!-- Navigation Header -->
     <header class="app-header">
-        <div class="header-container">
+      <div class="header-container">
+        <a href="index.html" class="app-name">Job Tracker</a>
 
-            <a href="index.html" class="app-name">Job Tracker</a>
+        <nav class="main-nav">
+          <a href="index.html">Home</a>
+          <a href="jobs.html" class="active">Jobs</a>
+          <a href="board.html">Board</a>
+          <a href="upload.html">Upload</a>
+        </nav>
 
-            <nav class="main-nav">
-                <a href="index.html">Home</a>
-                <a href="jobs.html" class="active">Jobs</a>
-                <a href="board.html">Board</a>
-                <a href="upload.html">Upload</a>
-            </nav>
-
-            <div class="user-info">
-              <span class="user-avatar"></span>  
-              <span id="user-name"></span>
-                <a href="/.auth/logout">Log out</a>
-            </div>
-
+        <div class="user-info">
+          <span class="user-avatar"></span>
+          <span id="user-name"></span>
+          <a href="/.auth/logout">Log out</a>
         </div>
+      </div>
     </header>
 
     <!-- Main Content -->
     <main class="page-container">
+      <section class="jobs-intro">
+        <h1>Find Your Next Opportunity</h1>
+        <p>
+          Browse job opportunities and find the right position for your next
+          career move.
+        </p>
+      </section>
 
-        <section class="jobs-intro">
-            <h1>Find Your Next Opportunity</h1>
-            <p>
-                Browse job opportunities and find the right
-                position for your next career move.
-            </p>
-        </section>
+      <!-- Search and Filters -->
+      <section class="job-search">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search job title, company or location..."
+          aria-label="Search jobs"
+        />
 
-        <!-- Search and Filters -->
-        <section class="job-search">
+        <select id="locationFilter">
+          <option value="">All Locations</option>
+        </select>
+      </section>
 
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="Search job title, company or location..."
-                aria-label="Search jobs"
-            >
+      <!-- Job Listings (filled in by the script below from /api/jobs) -->
+      <section class="jobs-section">
+        <div class="jobs-heading">
+          <h2>Available Jobs</h2>
+          <span id="jobCount">Loading jobs...</span>
+        </div>
 
-            <select id="locationFilter">
-                <option value="">All Locations</option>
-            </select>
+        <div class="jobs-list" id="jobsList"></div>
 
-        </section>
+        <p id="noResults" hidden>
+          No jobs match your search. Try changing your filters.
+        </p>
 
-        <!-- Job Listings (filled in by the script below from /api/jobs) -->
-        <section class="jobs-section">
-
-            <div class="jobs-heading">
-                <h2>Available Jobs</h2>
-                <span id="jobCount">Loading jobs...</span>
-            </div>
-
-            <div class="jobs-list" id="jobsList"></div>
-
-            <p id="noResults" hidden>
-                No jobs match your search. Try changing your filters.
-            </p>
-
-            <p id="loadError" hidden></p>
-
-        </section>
-
+        <p id="loadError" hidden></p>
+      </section>
     </main>
 
     <script type="module">
-        import { api } from "./api.js";
+      import { api } from "./api.js";
 
-        const searchInput    = document.getElementById("searchInput");
-        const locationFilter = document.getElementById("locationFilter");
-        const jobsList       = document.getElementById("jobsList");
-        const jobCount       = document.getElementById("jobCount");
-        const noResults      = document.getElementById("noResults");
-        const loadError      = document.getElementById("loadError");
+      const searchInput = document.getElementById("searchInput");
+      const locationFilter = document.getElementById("locationFilter");
+      const jobsList = document.getElementById("jobsList");
+      const jobCount = document.getElementById("jobCount");
+      const noResults = document.getElementById("noResults");
+      const loadError = document.getElementById("loadError");
 
-        let loadedJobs = [];          // what the last /api/jobs call returned
-        let locationsBuilt = false;   // build the dropdown once, from the first (unfiltered) load
+      let loadedJobs = []; // what the last /api/jobs call returned
+      let locationsBuilt = false; // build the dropdown once, from the first (unfiltered) load
 
-        // Build one job card. textContent is used (not innerHTML) because
-        // job data comes from outside companies and must never be treated as HTML.
-        function makeCard(job) {
-            const card = document.createElement("article");
-            card.className = "job-card";
+      // Build one job card. textContent is used (not innerHTML) because
+      // job data comes from outside companies and must never be treated as HTML.
+      function makeCard(job) {
+        const card = document.createElement("article");
+        card.className = "job-card";
 
-            const top = document.createElement("div");
-            top.className = "job-card-top";
-            const titleBox = document.createElement("div");
-            const h3 = document.createElement("h3");
-            h3.textContent = job.title || "Untitled role";
-            const company = document.createElement("p");
-            company.className = "company-name";
-            company.textContent = job.company || "";
-            titleBox.append(h3, company);
-            top.append(titleBox);
-            card.append(top);
+        const top = document.createElement("div");
+        top.className = "job-card-top";
+        const titleBox = document.createElement("div");
+        const h3 = document.createElement("h3");
+        h3.textContent = job.title || "Untitled role";
+        const company = document.createElement("p");
+        company.className = "company-name";
+        company.textContent = job.company || "";
+        titleBox.append(h3, company);
+        top.append(titleBox);
+        card.append(top);
 
-            const details = document.createElement("div");
-            details.className = "job-details";
-            const loc = document.createElement("span");
-            loc.textContent = "\u{1F4CD} " + (job.location || "Location not listed");
-            details.append(loc);
-            if (job.postedAt) {
-                const date = new Date(job.postedAt);
-                if (!isNaN(date)) {
-                    const posted = document.createElement("span");
-                    posted.textContent = "\u{1F4C5} Posted " + date.toLocaleDateString();
-                    details.append(posted);
-                }
-            }
-            card.append(details);
-
-            // only link to real web addresses
-            if (/^https?:\/\//i.test(job.sourceUrl || "")) {
-                const link = document.createElement("a");
-                link.className = "job-button";
-                link.href = job.sourceUrl;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = "View Job";
-                card.append(link);
-            }
-            return card;
+        const details = document.createElement("div");
+        details.className = "job-details";
+        const loc = document.createElement("span");
+        loc.textContent =
+          "\u{1F4CD} " + (job.location || "Location not listed");
+        details.append(loc);
+        if (job.postedAt) {
+          const date = new Date(job.postedAt);
+          if (!isNaN(date)) {
+            const posted = document.createElement("span");
+            posted.textContent =
+              "\u{1F4C5} Posted " + date.toLocaleDateString();
+            details.append(posted);
+          }
         }
+        card.append(details);
 
-        function buildLocationOptions(jobs) {
-            const places = [...new Set(jobs.map(j => (j.location || "").trim()).filter(Boolean))].sort();
-            for (const place of places) {
-                const opt = document.createElement("option");
-                opt.value = place;
-                opt.textContent = place;
-                locationFilter.append(opt);
-            }
-            locationsBuilt = true;
+        // only link to real web addresses
+        if (/^https?:\/\//i.test(job.sourceUrl || "")) {
+          const link = document.createElement("a");
+          link.className = "job-button";
+          link.href = job.sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "View Job";
+          card.append(link);
         }
+        return card;
+      }
 
-        // Show the loaded jobs, narrowed by the location dropdown
-        function render() {
-            const place = locationFilter.value;
-            const shown = place ? loadedJobs.filter(j => (j.location || "").trim() === place) : loadedJobs;
-
-            jobsList.replaceChildren(...shown.map(makeCard));
-            jobCount.textContent = `${shown.length} job${shown.length === 1 ? "" : "s"} found`;
-            noResults.hidden = shown.length !== 0;
+      function buildLocationOptions(jobs) {
+        const places = [
+          ...new Set(
+            jobs.map((j) => (j.location || "").trim()).filter(Boolean),
+          ),
+        ].sort();
+        for (const place of places) {
+          const opt = document.createElement("option");
+          opt.value = place;
+          opt.textContent = place;
+          locationFilter.append(opt);
         }
+        locationsBuilt = true;
+      }
 
-        // Ask the backend for jobs (the search word is handled by GET /api/jobs?q=...)
-        async function loadJobs() {
-            const q = searchInput.value.trim();
-            const path = "/jobs?limit=30" + (q ? "&q=" + encodeURIComponent(q) : "");
-            try {
-                const data = await api(path);
-                loadError.hidden = true;
-                loadedJobs = data.jobs || [];
-                if (!locationsBuilt) buildLocationOptions(loadedJobs);
-                render();
-            } catch (err) {
-                console.error("Could not load jobs:", err);
-                jobsList.replaceChildren();
-                jobCount.textContent = "";
-                noResults.hidden = true;
-                loadError.textContent = "Couldn't load jobs: " + err.message;
-                loadError.hidden = false;
-            }
+      // Show the loaded jobs, narrowed by the location dropdown
+      function render() {
+        const place = locationFilter.value;
+        const shown = place
+          ? loadedJobs.filter((j) => (j.location || "").trim() === place)
+          : loadedJobs;
+
+        jobsList.replaceChildren(...shown.map(makeCard));
+        jobCount.textContent = `${shown.length} job${shown.length === 1 ? "" : "s"} found`;
+        noResults.hidden = shown.length !== 0;
+      }
+
+      // Ask the backend for jobs (the search word is handled by GET /api/jobs?q=...)
+      async function loadJobs() {
+        const q = searchInput.value.trim();
+        const path =
+          "/jobs?limit=30" + (q ? "&q=" + encodeURIComponent(q) : "");
+        try {
+          const data = await api(path);
+          loadError.hidden = true;
+          loadedJobs = data.jobs || [];
+          if (!locationsBuilt) buildLocationOptions(loadedJobs);
+          render();
+        } catch (err) {
+          console.error("Could not load jobs:", err);
+          jobsList.replaceChildren();
+          jobCount.textContent = "";
+          noResults.hidden = true;
+          loadError.textContent = "Couldn't load jobs: " + err.message;
+          loadError.hidden = false;
         }
+      }
 
-        // Wait until the person stops typing for a moment before searching
-        let timer;
-        searchInput.addEventListener("input", () => {
-            clearTimeout(timer);
-            timer = setTimeout(loadJobs, 300);
-        });
-        locationFilter.addEventListener("change", render);
+      // Wait until the person stops typing for a moment before searching
+      let timer;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(loadJobs, 300);
+      });
+      locationFilter.addEventListener("change", render);
 
-        loadJobs();
+      loadJobs();
     </script>
-
-</body>
+  </body>
 </html>

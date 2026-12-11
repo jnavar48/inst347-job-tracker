@@ -676,3 +676,100 @@ body {
     font-size: 12px;
   }
 }
+
+/* =================================
+   BOARD APPLICATION CARDS
+================================= */
+
+.board .card {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 2px 5px rgba(23, 54, 93, 0.08);
+  cursor: grab;
+
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+/* Card hover effect */
+
+.board .card:hover {
+  transform: translateY(-2px);
+  border-color: #17365d;
+  box-shadow: 0 5px 12px rgba(23, 54, 93, 0.12);
+}
+
+.board .card:active {
+  cursor: grabbing;
+}
+
+/* Job title */
+
+.board .card .title {
+  color: #17365d;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Company name */
+
+.board .card .company {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: capitalize;
+  margin-bottom: 14px;
+}
+
+/* Status dropdown */
+
+.board .card select {
+  width: 100%;
+  padding: 9px 10px;
+  background: #f3f4f6;
+  color: #17365d;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.board .card select:hover {
+  border-color: #17365d;
+}
+
+.board .card select:focus {
+  outline: 2px solid #17365d;
+  outline-offset: 2px;
+}
+
+/* Highlight column when dragging a card */
+
+.column.drag-over {
+  background: #dce5f0;
+  border: 1px dashed #17365d;
+}
+
+/* Column heading divider */
+
+.column h2 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+/* Smooth column transitions */
+
+.column {
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
